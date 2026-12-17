@@ -72,35 +72,56 @@ From the project root:
 
 ```bash
 python3 sources/checks.py
+python3 -m unittest discover -s tests -v
 ```
 
 ```text
-1. records: 1,001; duplicate ids: none
+1. records: 1001; duplicate ids: none
 2. duplicate urls: none
 3. topic_links: 70; broken refs: 0
 4. topics: 38; topics w/o valid domain: none
    multi-domain topics: 28/38
-8. catalogue.csv rows: 1,001; fields match json: True
+5. sources missing url: none; missing date: none; missing verification: none
+6. source->topic refs broken: none; unmapped sources: none
+7. reading-depth tiers: F=90, V=819, O=1, D=10, H=6, S=4, L=71; unclassified (OTHER/?): 0
+8. catalogue.csv rows: 1001; fields match json: True
+9. topic_sources.json parity: True; links=2227; unknown_tier_links=0
+10. HTML & preview snapshots fresh: True
 
 RESULT: STRUCTURAL CHECKS PASS (source claims not verified)
 ```
 
+To rebuild `sources/topic_sources.json` and refresh embedded `TOPIC_SOURCES` / `RESEARCH_LINKS` snapshots across `galaxy.html`, `public-release/`, and `redesign-preview/`:
+
+```bash
+python3 sources/build_topic_sources.py
+```
+
+Optional PDF text extraction (`sources/extract_pdf.py`) requires `pypdf` (declared in `pyproject.toml` and `requirements.txt`).
+
 ## 📁 Where things live
+
+**Canonical entry point:** open [`galaxy.html`](galaxy.html) directly in a browser (no install or server required). For a self-contained single-file release with expanded reading notes, open [`public-release/index.html`](public-release/index.html). The `redesign-preview/`, `connection-map-preview/`, and `connection-preview/` folders are parallel UI preview snapshots kept in the repo for side-by-side comparison.
 
 ```text
 galaxy-of-ai/
-├─ galaxy.html              the interactive map (current prototype)
+├─ galaxy.html              canonical interactive map (open directly in a browser)
 ├─ galaxy-scenes.html       scene-based view
 ├─ constellation.html       constellation view
-├─ public-release/          standalone release — open index.html, no install or account
+├─ public-release/          standalone single-file release (open index.html)
+├─ redesign-preview/        UI preview snapshot (paired Galaxy + Catalogue shell)
+├─ connection-map-preview/  earlier connection-map UI preview snapshot
+├─ connection-preview/      earlier connection UI preview snapshot
 ├─ sources/
 │  ├─ catalogue.json / .csv the 1,001-record source catalogue
 │  ├─ graph.json            domains, topics and topic links
 │  ├─ topic_sources.json    topic → record bridge
-│  ├─ checks.py             structural validation
-│  ├─ build_*.py            scripts that rebuild the graph and bridge
+│  ├─ catalogue_utils.py    shared tier classifier, topic parser, and atomic writer
+│  ├─ checks.py             structural, tier, bridge, and HTML snapshot validation
+│  ├─ build_*.py            scripts that rebuild the graph and sync bridge snapshots
 │  └─ notes/                read-depth notes per source
-└─ research-500/            batch research outputs and scripts
+├─ tests/                   automated unit tests (unittest / pytest compatible)
+└─ research-500/            batch research outputs and merge/harvest scripts
 ```
 
 <details>

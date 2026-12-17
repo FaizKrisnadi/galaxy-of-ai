@@ -2,6 +2,9 @@ sources/pdfs/
 .DS_Store
 __pycache__/
 *.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
 
 # local build artifacts and working backups
 .wrangler/

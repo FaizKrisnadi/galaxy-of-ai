@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt pytest
+
+      - name: Compile Python scripts
+        run: |
+          python -m py_compile \
+            sources/catalogue_utils.py \
+            sources/build_graph.py \
+            sources/build_topic_sources.py \
+            sources/sync_catalogue_bridge.py \
+            sources/checks.py \
+            sources/extract_pdf.py \
+            sources/merge_harvest.py \
+            sources/merge_labs.py \
+            redesign-preview/sync-readings.py \
+            research-500/scripts/merge_batch.py \
+            research-500/scripts/openalex_harvest.py
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check redesign-preview/i18n.js
+          node --check connection-map-preview/i18n.js
+          node --check connection-preview/i18n.js
+          node --check redesign-preview/data.js
+          node --check redesign-preview/connection-evidence.js
+
+      - name: Run structural and snapshot checks
+        run: python sources/checks.py
+
+      - name: Run test suite
+        run: pytest -v
