@@ -2,10 +2,18 @@
 """Merge institution-list harvest (read 2026-11-01) into the catalogue.
 All records from this pass are access-tier 'L' (metadata from the institution's own
 listing page, read this session; abstract NOT read) unless noted."""
-import json, pathlib
+import json, pathlib, sys
 
-p = pathlib.Path("sources/catalogue.json")
-cat = json.loads(p.read_text())
+SRC = pathlib.Path(__file__).resolve().parent
+ROOT = SRC.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from sources.catalogue_utils import write_catalogue
+
+p = SRC / "catalogue.json"
+csv_path = SRC / "catalogue.csv"
+cat = json.loads(p.read_text(encoding="utf-8"))
 R = cat["records"]
 have = {r["id"] for r in R} | {r["url"] for r in R}
 L = "metadata from institution list, read 2026-11-01 (abstract not read)"
@@ -80,6 +88,5 @@ add("oii-empires-of-ai","Empires of AI (guest essay)","Ferguson, Klaassen & Schm
 add("oii-research-page","OII research index (projects + press; publication list paginated)","OII","living",OII,"institutional index","https://www.oii.ox.ac.uk/research/","society/participation, governance/discretion","page read 2026-11-01; publication list itself not rendered in extraction",L,"Entry point recorded; the publication list needs targeted retrieval. Relevant theme: right to reasonable algorithmic inferences (project).")
 
 cat["records"] = R
-cat["counts"] = {"total": len(R)}
-p.write_text(json.dumps(cat, indent=1, ensure_ascii=False))
+write_catalogue(p, csv_path, cat)
 print("catalogue records:", len(R))

@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
-import json, pathlib, csv, traceback, sys
-p = pathlib.Path("sources/catalogue.json")
-cat = json.loads(p.read_text())
+import json, pathlib, traceback, sys
+
+SRC = pathlib.Path(__file__).resolve().parent
+ROOT = SRC.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from sources.catalogue_utils import write_catalogue
+
+p = SRC / "catalogue.json"
+csv_path = SRC / "catalogue.csv"
+cat = json.loads(p.read_text(encoding="utf-8"))
 R = cat["records"]; have = {r["url"] for r in R}
 S = "located via targeted web search 2026-11-01 (official URL); landing page not fetched"
 L = "metadata from institution list, read 2026-11-01 (abstract not read)"
@@ -60,11 +69,6 @@ except Exception:
     traceback.print_exc()
     sys.exit(1)
 
-cat["counts"] = {"total": len(R)}
-p.write_text(json.dumps(cat, indent=1, ensure_ascii=False))
-with open("sources/catalogue.csv","w",newline="") as f:
-    w = csv.writer(f)
-    w.writerow(["id","title","authors","date","institution","type","url","galaxy_topics","access","verification","relevance"])
-    for r in R:
-        w.writerow([r["id"],r["title"],r["authors"],r["date"],r["institution"],r["type"],r["url"],r["galaxy_topics"],r["access"],r["verification"],r["relevance"]])
+cat["records"] = R
+write_catalogue(p, csv_path, cat)
 print("catalogue:", len(R), "records")

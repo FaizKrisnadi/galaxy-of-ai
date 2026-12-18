@@ -11,10 +11,12 @@
  document.querySelectorAll('#catalog-search-toggle,#catalog-search-input').forEach(el=>el.setAttribute('aria-label',map['Search topics']||'Search topics'));let selector=document.getElementById('language-select');if(selector)selector.value=language;let note=document.getElementById('translation-note');if(note){note.hidden=language==='en';const text=notices[language]||'';if(note.textContent!==text)note.textContent=text}let main=document.querySelector('main');if(main)main.dir=language==='ar'?'rtl':'ltr';}
  function schedule(){if(!queued){queued=true;let frame,timer;const run=()=>{if(!queued)return;cancelAnimationFrame(frame);clearTimeout(timer);refresh()};frame=requestAnimationFrame(run);timer=setTimeout(run,150)}}
  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
- function setLanguage(value){if(!supported.includes(value))return;language=value;try{localStorage.setItem('galaxy-language',value)}catch(e){}schedule();let frame=document.getElementById('galaxy-frame');if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:'galaxy-language',language:value},location.origin)}
+ const isFile=location.protocol==='file:',targetOrigin=isFile?'*':location.origin;
+ function isTrustedMessage(e){if(isFile){let f=document.getElementById('galaxy-frame');return (window.parent!==window&&e.source===window.parent)||Boolean(f&&e.source===f.contentWindow)}return e.origin===location.origin}
+ function setLanguage(value){if(!supported.includes(value))return;language=value;try{localStorage.setItem('galaxy-language',value)}catch(e){}schedule();let frame=document.getElementById('galaxy-frame');if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:'galaxy-language',language:value},targetOrigin)}
  let selector=document.getElementById('language-select');if(selector)selector.addEventListener('change',e=>setLanguage(e.target.value));
  window.addEventListener('storage',e=>{if(e.key==='galaxy-language'&&supported.includes(e.newValue)){language=e.newValue;schedule()}});
- window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='galaxy-language'&&supported.includes(e.data.language)){language=e.data.language;schedule()}});
- let frame=document.getElementById('galaxy-frame');if(frame)frame.addEventListener('load',()=>frame.contentWindow.postMessage({type:'galaxy-language',language},location.origin));
+ window.addEventListener('message',e=>{if(isTrustedMessage(e)&&e.data&&e.data.type==='galaxy-language'&&supported.includes(e.data.language)){language=e.data.language;schedule()}});
+ let frame=document.getElementById('galaxy-frame');if(frame)frame.addEventListener('load',()=>{if(frame.contentWindow)frame.contentWindow.postMessage({type:'galaxy-language',language},targetOrigin)});
  schedule();
 })();
