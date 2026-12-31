@@ -22,14 +22,15 @@
 
 A **learning map, not an authority**. One central AI concept, seven domains, thirty-eight topics that can belong to several domains at once, and source-linked connections between them — each link either **sourced** (tied to a record that was actually read) or an **association** (an open question, not a claim).
 
-The first constellation sketch covers:
+The map has seven domains, the same seven labels the interface uses:
 
-- 🤖 **AI foundations** — models, training, inference, data, evaluation, agents
-- 🏛️ **People & institutions** — work, human judgment, public agencies, universities, organisational capacity
-- ⚖️ **Governance & law** — oversight, procurement, accountability, regulation, standards
-- 🔌 **Physical infrastructure** — chips, data centres, electricity, water, land, telecommunications
-- 💰 **Economics & politics** — finance, ownership, industrial policy, international relations, development
-- 🌱 **Environment** — energy systems, emissions, resources, environmental governance
+- 🤖 **How AI works**: models, training, inference, data, evaluation, agents
+- 🔌 **Physical infrastructure**: chips, data centres, electricity, water, land, networks
+- 💰 **Economics**: investment, productivity, ownership and market power, AI exposure and jobs
+- 👥 **People & society**: health, work, copyright, public attitudes, trust and misuse, participation
+- 🏛️ **Governance**: rules and who writes them, public procurement, standards and audit access, oversight after deployment
+- ⚖️ **Politics & law**: national approaches, chips and geopolitics, international cooperation, copyright, accountability
+- 🌱 **Environment**: energy and emissions, water and cooling, climate goals versus buildout, resources and local place
 
 These areas overlap. A connection means subjects are *related* — it does not automatically mean one causes another.
 
