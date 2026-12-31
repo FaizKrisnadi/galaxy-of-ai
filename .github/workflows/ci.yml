@@ -26,26 +26,15 @@ jobs:
 
       - name: Compile Python scripts
         run: |
-          python -m py_compile \
-            sources/catalogue_utils.py \
-            sources/build_graph.py \
-            sources/build_topic_sources.py \
-            sources/sync_catalogue_bridge.py \
-            sources/checks.py \
-            sources/extract_pdf.py \
-            sources/merge_harvest.py \
-            sources/merge_labs.py \
-            redesign-preview/sync-readings.py \
-            research-500/scripts/merge_batch.py \
-            research-500/scripts/openalex_harvest.py
+          for f in $(git ls-files '*.py'); do
+            python -m py_compile "$f"
+          done
 
       - name: Check JavaScript syntax
         run: |
-          node --check redesign-preview/i18n.js
-          node --check connection-map-preview/i18n.js
-          node --check connection-preview/i18n.js
-          node --check redesign-preview/data.js
-          node --check redesign-preview/connection-evidence.js
+          for f in $(git ls-files '*.js'); do
+            node --check "$f"
+          done
 
       - name: Run structural and snapshot checks
         run: python sources/checks.py
